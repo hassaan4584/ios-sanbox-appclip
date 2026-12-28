@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Departures · Munich Central Bus Station</title>
+<!-- ponytail: Smart App Banner is the App Clip entry point for the POC -->
+<meta name="apple-itunes-app" content="app-clip-bundle-id=com.flixbus.ios.Flixbus.sharedTicketAppClip, app-id=778437357">
+<style>
+  :root { --flix-green:#73D700; --navy:#0b2b40; --ink:#141f29; --muted:#5a6b78; --line:#e6eaed; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; color:var(--ink); background:#f4f6f7; }
+  header { background:var(--navy); color:#fff; padding:20px 16px; }
+  .brand { font-weight:800; font-size:22px; letter-spacing:-.5px; }
+  .brand span { color:var(--flix-green); }
+  .station { max-width:760px; margin:0 auto; }
+  .station h1 { font-size:26px; margin-top:12px; }
+  .station .sub { color:#a9bcc9; margin-top:4px; font-size:14px; }
+  main { max-width:760px; margin:16px auto; padding:0 16px; }
+  .tabs { display:flex; gap:8px; margin-bottom:12px; }
+  .tabs button { flex:1; padding:12px; border:none; border-radius:8px; background:#fff; color:var(--muted); font-weight:700; cursor:pointer; }
+  .tabs button.active { background:var(--flix-green); color:var(--navy); }
+  .row { display:flex; align-items:center; gap:14px; background:#fff; border-bottom:1px solid var(--line); padding:14px 16px; }
+  .row:first-of-type { border-radius:10px 10px 0 0; }
+  .row:last-of-type { border-radius:0 0 10px 10px; border-bottom:none; }
+  .time { font-weight:800; font-size:18px; width:56px; }
+  .time small { display:block; font-weight:600; font-size:12px; color:var(--flix-green); }
+  .dest { flex:1; min-width:0; }
+  .dest .to { font-weight:700; }
+  .dest .via { color:var(--muted); font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .line { background:var(--navy); color:#fff; font-weight:700; font-size:13px; padding:4px 8px; border-radius:6px; white-space:nowrap; }
+  .platform { width:44px; text-align:center; }
+  .platform b { display:block; font-size:18px; }
+  .platform small { color:var(--muted); font-size:11px; }
+  footer { text-align:center; color:var(--muted); font-size:12px; padding:24px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="station">
+    <div class="brand">Flix<span>Bus</span></div>
+    <h1>Munich Central Bus Station</h1>
+    <div class="sub">Hackerbrücke 4, 80335 München · Live departures</div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="active" data-tab="dep">Departures</button>
+    <button data-tab="arr">Arrivals</button>
+  </div>
+  <div id="board"></div>
+</main>
+
+<footer>Dummy data · App Clip proof of concept</footer>
+
+<script>
+// ponytail: static sample data + a now+N minute helper so the board always looks "live"
+const t = m => { const d = new Date(Date.now() + m*60000); return d.toTimeString().slice(0,5); };
+const DEPARTURES = [
+  { in:5,  to:"Berlin ZOB",        via:"Nuremberg · Leipzig",   line:"N1", plat:"3" },
+  { in:12, to:"Vienna Erdberg",    via:"Salzburg · Linz",       line:"N22", plat:"1" },
+  { in:20, to:"Prague ÚAN Florenc",via:"Regensburg",            line:"N90", plat:"5" },
+  { in:35, to:"Zurich HB",         via:"Memmingen · St. Gallen",line:"N50", plat:"2" },
+  { in:48, to:"Milan Lampugnano",  via:"Verona · Brescia",      line:"N410",plat:"4" },
+  { in:60, to:"Paris Bercy",       via:"Stuttgart · Strasbourg",line:"N730",plat:"6" },
+];
+const ARRIVALS = DEPARTURES.map(d => ({ ...d, to:d.to.replace(/ .*/, "")+" → Munich" }));
+
+const row = d => `
+  <div class="row">
+    <div class="time">${t(d.in)}<small>in ${d.in} min</small></div>
+    <div class="dest"><div class="to">${d.to}</div><div class="via">via ${d.via}</div></div>
+    <div class="line">${d.line}</div>
+    <div class="platform"><b>${d.plat}</b><small>platform</small></div>
+  </div>`;
+
+const render = data => document.getElementById("board").innerHTML = data.map(row).join("");
+render(DEPARTURES);
+
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  render(b.dataset.tab === "dep" ? DEPARTURES : ARRIVALS);
+});
+</script>
+</body>
+</html>
